@@ -27,4 +27,4 @@ not_found_handling = "none"
 # KV 存储：应用配置与 OAuth 令牌
 [[kv_namespaces]]
 binding = "BAIDU_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "id = "88cced48a9cc44748af5d479eab8941d"
