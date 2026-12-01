@@ -1,0 +1,30 @@
+# ============================================================
+# Cloudflare Worker 部署配置（百度网盘 · 文件列表）
+#
+# 使用步骤：
+#   1. npm install -g wrangler   （或 npx wrangler）
+#   2. wrangler login
+#   3. 创建 KV 命名空间：
+#        wrangler kv namespace create BAIDU_KV
+#      把返回的 id 填到下方 [[kv_namespaces]]
+#   4. wrangler deploy
+#
+# 注意：/api/* 无对应静态文件，会由本 Worker 处理；
+#       其余请求由 [assets] 绑定的 public/ 目录直接返回。
+# ============================================================
+
+name = "baidu-pan-list"
+main = "server/worker.js"
+compatibility_date = "2025-09-01"
+
+# 静态资源（前端 public/ 目录）
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# 单页回退：未命中文件时交给 Worker 处理（/api/* 路由依赖此行为）
+not_found_handling = "none"
+
+# KV 存储：应用配置与 OAuth 令牌
+[[kv_namespaces]]
+binding = "BAIDU_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

@@ -1,0 +1,14 @@
+{
+  "name": "baidu-pan-list",
+  "version": "1.0.0",
+  "description": "基于百度网盘开放平台 API 的 HTML 网盘目录列表程序（参考 OneManager-php 的 serverless 思路）",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

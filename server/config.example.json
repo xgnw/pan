@@ -1,0 +1,13 @@
+{
+  "_comment": "配置文件示例。首次使用请通过网页设置向导生成；此文件由程序自动读写，也可手动编辑。secret_key 与令牌等同于账号凭证，切勿提交到公开仓库。",
+  "app_key": "在百度网盘开放平台控制台获取",
+  "secret_key": "在百度网盘开放平台控制台获取",
+  "app_name": "创建应用时填写的产品名称（仅应用目录模式或上传时需要）",
+  "redirect_uri": "",
+  "read_scope": "all",
+  "tokens": {
+    "access_token": "",
+    "refresh_token": "",
+    "expires_at": 0
+  }
+}

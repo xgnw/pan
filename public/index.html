@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="基于百度网盘开放平台的网盘目录列表程序">
+<title>百度网盘 · 文件列表</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232932e1' d='M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ======== 顶部栏 ======== -->
+<header class="topbar">
+  <a class="brand" href="#" id="brand-home" title="回到根目录">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    <span class="brand-name">百度网盘</span>
+  </a>
+
+  <form class="search" id="search-form" role="search">
+    <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+    <input id="search-input" type="text" placeholder="搜索网盘文件…" autocomplete="off" enterkeyhint="search">
+    <button type="submit" class="search-btn">搜索</button>
+  </form>
+
+  <div class="topbar-right">
+    <button class="quota-chip" id="quota-chip" type="button" title="查看容量详情" hidden></button>
+    <button class="icon-btn" id="theme-btn" type="button" title="切换明暗主题">🌗</button>
+    <button class="icon-btn" id="settings-btn" type="button" title="设置">⚙️</button>
+  </div>
+</header>
+
+<!-- ======== 授权提示 ======== -->
+<div class="auth-banner" id="auth-banner" hidden>
+  <span class="auth-banner-text">🔒 尚未授权，授权后即可浏览网盘文件</span>
+  <button class="btn primary" id="auth-btn" type="button">一键授权</button>
+</div>
+
+<!-- ======== 面包屑 ======== -->
+<nav class="breadcrumb" id="breadcrumb" aria-label="目录导航"></nav>
+
+<!-- ======== 工具栏 ======== -->
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-left">
+    <button class="btn" id="btn-up" type="button" title="返回上一级">⬆ 上一级</button>
+    <span class="path-hint" id="path-hint" title="网盘中的实际路径"></span>
+  </div>
+  <div class="toolbar-right">
+    <label class="select-label" for="sort-select">排序</label>
+    <select id="sort-select" class="select">
+      <option value="name">名称</option>
+      <option value="time">修改时间</option>
+      <option value="size">大小</option>
+    </select>
+    <button class="btn icon-text" id="sort-dir-btn" type="button" title="切换升序 / 降序">↑</button>
+    <button class="btn icon-text" id="view-btn" type="button" title="切换列表 / 网格视图">▦</button>
+    <button class="btn icon-text" id="refresh-btn" type="button" title="刷新">⟳</button>
+  </div>
+</div>
+
+<!-- ======== 主区域 ======== -->
+<main class="main">
+  <div class="state" id="state" hidden>
+    <div class="spinner"></div>
+    <p class="state-text">加载中…</p>
+  </div>
+  <div class="empty" id="empty" hidden>
+    <div class="empty-emoji">🗂️</div>
+    <p class="empty-text">这个目录是空的</p>
+  </div>
+
+  <!-- 列表视图 -->
+  <div class="file-table" id="file-table" role="table" aria-label="文件列表">
+    <div class="file-table-head" role="row">
+      <span class="col-name" role="columnheader">名称</span>
+      <span class="col-size" role="columnheader">大小</span>
+      <span class="col-time" role="columnheader">修改时间</span>
+      <span class="col-actions" role="columnheader">操作</span>
+    </div>
+    <div class="file-table-body" id="file-table-body"></div>
+  </div>
+
+  <!-- 网格视图 -->
+  <div class="file-grid" id="file-grid"></div>
+
+  <div class="load-more-wrap" id="load-more-wrap" hidden>
+    <button class="btn" id="load-more-btn" type="button">加载更多</button>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>Powered by <b>百度网盘开放平台</b> API · HTML 目录列表程序</span>
+</footer>
+
+<!-- ======== 首次配置向导 ======== -->
+<div class="modal-mask" id="setup-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal-head">
+      <h2 id="setup-title">🛠️ 首次使用 · 应用配置</h2>
+    </div>
+    <div class="modal-body">
+      <p class="setup-intro">
+        本程序通过<a href="https://pan.baidu.com/union/home" target="_blank" rel="noopener">百度网盘开放平台</a>的官方 API 读取你的网盘文件。
+        请先在开放平台创建应用并完成开发者认证，然后填写下方信息：
+      </p>
+      <ol class="setup-steps">
+        <li>访问 <a href="https://pan.baidu.com/union/home" target="_blank" rel="noopener">pan.baidu.com/union</a> 申请接入，完成开发者认证（个人认证即可）</li>
+        <li>在<a href="https://pan.baidu.com/union/console/applist" target="_blank" rel="noopener">控制台</a>创建「软件应用」，记录 <b>AppKey</b> 与 <b>SecretKey</b></li>
+        <li>将本程序的回调地址 <code id="setup-callback-url">…</code> 填入应用的安全设置（回调地址）中</li>
+        <li>填写下方表单并保存，随后点击「一键授权」即可浏览网盘</li>
+      </ol>
+      <div class="form">
+        <label class="form-label" for="setup-appkey">AppKey <span class="req">*</span></label>
+        <input class="form-input" id="setup-appkey" type="text" placeholder="控制台 → 应用详情 → AppKey" autocomplete="off">
+        <label class="form-label" for="setup-secret">SecretKey <span class="req">*</span></label>
+        <input class="form-input" id="setup-secret" type="password" placeholder="控制台 → 应用详情 → SecretKey" autocomplete="off">
+        <label class="form-label" for="setup-scope">浏览范围</label>
+        <select class="form-input" id="setup-scope">
+          <option value="all">整个网盘（从根目录 / 开始，推荐）</option>
+          <option value="app">仅应用目录（/apps/产品名称/）</option>
+        </select>
+        <label class="form-label" for="setup-appname">产品名称（应用名）</label>
+        <input class="form-input" id="setup-appname" type="text" placeholder="仅应用目录模式需填写；整个网盘模式可留空" autocomplete="off">
+        <p class="form-tip" id="setup-scope-tip">整个网盘模式通过官方 <code>listall</code> 接口读取根目录 <code>/</code>，可浏览网盘全部文件夹。</p>
+      </div>
+      <p class="form-error" id="setup-error" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" id="setup-save-btn" type="button">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 设置弹窗 ======== -->
+<div class="modal-mask" id="settings-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h2 id="settings-title">⚙️ 设置</h2>
+      <button class="icon-btn" id="settings-close" type="button" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3 class="settings-sec">账号</h3>
+      <div id="settings-user" class="settings-user"></div>
+      <div class="settings-row">
+        <button class="btn" id="settings-reauth" type="button">重新授权</button>
+        <button class="btn danger" id="settings-logout" type="button">解除授权</button>
+      </div>
+
+      <h3 class="settings-sec">应用配置</h3>
+      <div class="form">
+        <label class="form-label" for="settings-appkey">AppKey</label>
+        <input class="form-input" id="settings-appkey" type="text" autocomplete="off">
+        <label class="form-label" for="settings-secret">SecretKey</label>
+        <input class="form-input" id="settings-secret" type="password" placeholder="留空表示不修改" autocomplete="off">
+        <label class="form-label" for="settings-scope">浏览范围</label>
+        <select class="form-input" id="settings-scope">
+          <option value="all">整个网盘（从根目录 / 开始，推荐）</option>
+          <option value="app">仅应用目录（/apps/产品名称/）</option>
+        </select>
+        <label class="form-label" for="settings-appname">产品名称（应用名）</label>
+        <input class="form-input" id="settings-appname" type="text" placeholder="仅应用目录模式需填写；整个网盘模式可留空" autocomplete="off">
+        <label class="form-label" for="settings-redirect">授权回调地址（可选）</label>
+        <input class="form-input" id="settings-redirect" type="text" placeholder="留空则自动使用当前访问地址" autocomplete="off">
+      </div>
+      <p class="form-error" id="settings-error" hidden></p>
+      <div class="settings-row">
+        <button class="btn primary" id="settings-save" type="button">保存配置</button>
+      </div>
+      <p class="form-tip">修改 AppKey / SecretKey 后旧授权将失效，需要重新一键授权。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 预览弹窗 ======== -->
+<div class="modal-mask preview-mask" id="preview-modal" hidden>
+  <div class="preview-box" role="dialog" aria-modal="true">
+    <div class="preview-head">
+      <span class="preview-title" id="preview-title"></span>
+      <div class="preview-actions">
+        <button class="btn sm" id="preview-prev" type="button" title="上一个">←</button>
+        <button class="btn sm" id="preview-next" type="button" title="下一个">→</button>
+        <button class="btn sm" id="preview-download" type="button">⬇ 下载</button>
+        <button class="btn sm" id="preview-close" type="button" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="preview-body" id="preview-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

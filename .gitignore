@@ -1,0 +1,7 @@
+# 本地配置与凭证（必须排除）
+server/config.json
+server/config.json.tmp
+
+# 依赖与部署产物
+node_modules/
+.wrangler/
